@@ -1,0 +1,18 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+node_modules/
+.next/
+out/
+coverage/
+*.db
+backend/output/
+.git/
+
+# Sample bills used by the backend tests contain personal data.
+backend/tests/fixtures/private/
