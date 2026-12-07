@@ -82,7 +82,7 @@ python -m pytest tests -q
   - `ACTIVE`: normal account.
   - `INACTIVE`: suspended by an administrator, who can lift the suspension.
   - `DEACTIVATED`: deactivated by the owner. Only the owner can restore it, through an email code. An administrator can only *send* the restoration email.
-  - Users receive emails when they register (welcome), deactivate their account, are suspended by an administrator (with the reason) and when a suspension is lifted. A failed informational email never blocks the action.
+  - Users receive emails when they register (welcome), deactivate their account ("sorry to see you go", with the restore link), change or reset their password (security notice), restore their account (welcome back), are suspended by an administrator (with the reason) and when a suspension is lifted. A failed informational email never blocks the action.
   - Restore account and Forgot password both check the email first and say clearly when no account uses it, or when the account is in the wrong state (active, deactivated or suspended). Codes go only to owner-deactivated accounts (restore) or active accounts (reset).
   - Sign-in returns the same "Invalid email or password." for wrong credentials and for suspended or deactivated accounts.
 

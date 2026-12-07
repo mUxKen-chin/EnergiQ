@@ -122,8 +122,8 @@ def me(user: models.User = Depends(current_user), db: Session = Depends(get_db))
 
 
 @router.post('/change-password')
-def change_password(data: schemas.PasswordChange, response: Response, user: models.User = Depends(current_user),
-                    db: Session = Depends(get_db)):
+def change_password(data: schemas.PasswordChange, response: Response, background: BackgroundTasks,
+                    user: models.User = Depends(current_user), db: Session = Depends(get_db)):
     enforce(f'change-password:{user.id}', 5, 900)
     if not verify_password(data.current_password, user.password_hash):
         raise HTTPException(400, detail={'code': 'WRONG_PASSWORD', 'message': 'Your current password is incorrect.'})
@@ -133,6 +133,7 @@ def change_password(data: schemas.PasswordChange, response: Response, user: mode
     revoke_user_sessions(db, user.id)
     db.commit()
     clear_session_cookies(response)
+    background.add_task(notifications.send_password_changed, user.email, user.full_name)
     return {'message': 'Password changed. Please sign in again with your new password.'}
 
 
@@ -204,7 +205,8 @@ def password_reset_verify(data: schemas.OtpVerifyIn, request: Request, db: Sessi
 
 
 @router.post('/password-reset/complete')
-def password_reset_complete(data: schemas.PasswordResetCompleteIn, response: Response, db: Session = Depends(get_db)):
+def password_reset_complete(data: schemas.PasswordResetCompleteIn, response: Response, background: BackgroundTasks,
+                            db: Session = Depends(get_db)):
     row = otp_service.consume_action_token(db, data.reset_token, OTP_PASSWORD_RESET)
     user = db.get(models.User, row.user_id)
     if not user or user.status != ACCOUNT_ACTIVE:
@@ -214,6 +216,7 @@ def password_reset_complete(data: schemas.PasswordResetCompleteIn, response: Res
     revoke_user_sessions(db, user.id)  # sign out every device that used the old password
     db.commit()
     clear_session_cookies(response)
+    background.add_task(notifications.send_password_changed, user.email, user.full_name, True)
     return {'message': 'Your password has been reset. Sign in with your new password.'}
 
 
@@ -254,7 +257,8 @@ def restore_verify(data: schemas.OtpVerifyIn, request: Request, db: Session = De
 
 
 @router.post('/restore/complete')
-def restore_complete(data: schemas.RestoreCompleteIn, response: Response, db: Session = Depends(get_db)):
+def restore_complete(data: schemas.RestoreCompleteIn, response: Response, background: BackgroundTasks,
+                     db: Session = Depends(get_db)):
     row = otp_service.consume_action_token(db, data.restore_token, OTP_ACCOUNT_RESTORE)
     user = db.query(models.User).filter(models.User.id == row.user_id).with_for_update().first()
     # Only owner-deactivated accounts can be restored here; an administrator suspension cannot be bypassed.
@@ -270,4 +274,5 @@ def restore_complete(data: schemas.RestoreCompleteIn, response: Response, db: Se
     set_session_cookies(response, access, refresh)
     payload = me_payload(db, user)
     payload['message'] = 'Welcome back! Your account, buildings and bill history have been restored.'
+    background.add_task(notifications.send_account_restored, user.email, user.full_name)
     return payload

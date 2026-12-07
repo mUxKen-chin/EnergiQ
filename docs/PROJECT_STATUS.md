@@ -195,7 +195,9 @@ The baseline was commit `de5912d`. These issues were found during inspection:
   - welcome email on registration (getting started steps and support contact);
   - confirmation when a user deactivates their account (with the restore link);
   - suspension notice when an administrator suspends an account, with the standard reason (an acceptable use breach);
-  - notice when the suspension is lifted.
+  - notice when the suspension is lifted;
+  - security notice when the password is changed in Settings or reset with an email code (added 7 Dec 2026);
+  - "welcome back" confirmation when an account is restored (added 7 Dec 2026).
 - **Support contact:** a new `SUPPORT_EMAIL` setting defaults to the sending Gmail address. It appears in every email, on the Help page (with an email button) and in the suspended-account message. `GET /api/support` exposes it.
 - **Admin suspend dialog** shows the exact reason the user will receive.
 - **Tests:** 58 backend tests pass (5 new).
