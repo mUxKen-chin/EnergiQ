@@ -1,10 +1,69 @@
-# EnergiQ
+<p align="center">
+  <img src="frontend/public/energiq-logo.png" alt="EnergiQ" width="180">
+</p>
+
+<p align="center">
+  <b>Track, understand and plan your electricity bills — for every building you own.</b><br>
+  A final-year BSCS project for LESCO and FESCO consumers in Pakistan.
+</p>
+
+<p align="center">
+  <a href="https://github.com/mUxKen-chin/EnergiQ/actions/workflows/ci.yml"><img src="https://github.com/mUxKen-chin/EnergiQ/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <img src="https://img.shields.io/badge/Next.js-15-000000?logo=nextdotjs" alt="Next.js 15">
+  <img src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black" alt="React 19">
+  <img src="https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white" alt="TypeScript">
+  <img src="https://img.shields.io/badge/FastAPI-Python%203.12-009688?logo=fastapi&logoColor=white" alt="FastAPI">
+  <img src="https://img.shields.io/badge/PostgreSQL-18-4169E1?logo=postgresql&logoColor=white" alt="PostgreSQL">
+  <img src="https://img.shields.io/badge/Playwright-Chromium-2EAD33?logo=playwright&logoColor=white" alt="Playwright">
+  <img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license">
+</p>
+
+---
 
 EnergiQ is a web application for Pakistani electricity consumers (LESCO and FESCO). It tracks bills, consumption and costs for one or more buildings. Bills are retrieved from the official PITC portals (`bill.pitc.com.pk/lescobill`, `/fescobill`) with Playwright + Chromium, with the user typing the portal's picture code. Guided PDF upload is the alternative, and both paths share one extraction and validation pipeline (pdfplumber).
 
 **Stack:** Next.js 15 / React 19 / TypeScript · FastAPI · PostgreSQL + SQLAlchemy 2 + Alembic · Playwright (Chromium) · pdfplumber · Argon2 · JWT in HttpOnly cookies.
 
 See [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) for the implementation report and known limitations, and [docs/AUDIT_REPORT.md](docs/AUDIT_REPORT.md) for the code audits and test results.
+
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/dashboard.jpg" alt="Dashboard"><p align="center"><b>Dashboard</b> — latest bill, units, 12-month averages and trends</p></td>
+    <td width="50%"><img src="docs/screenshots/bill-history.jpg" alt="Bill history"><p align="center"><b>Bill history</b> — every stored month, CSV export, PDF download</p></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/analytics.jpg" alt="Energy analytics"><p align="center"><b>Energy analytics</b> — bill, consumption and cost-per-unit trends</p></td>
+    <td width="50%"><img src="docs/screenshots/simulator.jpg" alt="What-If simulator"><p align="center"><b>What-If simulator</b> — how using less, or a tariff change, affects a bill</p></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/buildings.jpg" alt="My buildings"><p align="center"><b>My buildings</b> — one card per electricity connection</p></td>
+    <td width="50%"></td>
+  </tr>
+</table>
+
+<sub>Screenshots use a real account; the Customer ID and email address are replaced with placeholders.</sub>
+
+## Features
+
+- **Many buildings per account.** Each building is one LESCO or FESCO connection with its own Customer ID and bill history.
+- **Bill retrieval from the official portal.** EnergiQ opens the PITC bill portal in a headless browser and shows its picture code; the user types it and the latest bill plus its 12-month history are saved.
+- **Guided PDF upload** as the alternative, using the same extraction and validation as retrieval.
+- **Original bill download** of the latest bill, fetched on demand and never stored.
+- **Dashboard and analytics** built only from stored bills: payable amounts, units, cost per unit and month-to-month changes.
+- **What-If simulator** for "use 10% less" or "tariff goes up 15%" scenarios, with the formula shown.
+- **Secure accounts.** Argon2 passwords, HttpOnly JWT cookies with session rotation, email codes for password reset and account restoration, rate limiting and CSRF protection.
+- **Administration.** User management with suspension reasons, retrieval logs and a system-status page.
+- **Planned for a later phase** (shown as "Coming soon", not implemented): AI energy copilot, anomaly detection, recommendations and reports.
+
+## Team
+
+| Member | GitHub | Main areas |
+|---|---|---|
+| Haris Bhatti (team lead) | [@mUxKen-chin](https://github.com/mUxKen-chin) | Project setup, database and migrations, accounts and security, application shell and sign-in pages, integration, emails |
+| M. Tayyab Rasheed | [@M-Tayyab-Rasheed](https://github.com/M-Tayyab-Rasheed) | Bill PDF extraction, bill storage, buildings API, PITC portal retrieval, building and bill pages |
+| Suleman | [@f230626-ship-it](https://github.com/f230626-ship-it) | Administration API and screens, dashboard, analytics and simulator, profile and settings, regression tests, code audit |
 
 ## Requirements
 
@@ -71,6 +130,7 @@ python -m pytest tests -q
 - The extraction tests use two real bills in `backend/tests/fixtures/private/` (`lesco_sample.pdf`, `fesco_sample.pdf`) and their Customer IDs in `sample_ids.json` (`{"LESCO": "...", "FESCO": "..."}`). That folder is git-ignored because it contains personal data. Without the files, those tests are skipped.
 - `alembic check` confirms the models match the migrations.
 - The frontend is checked with `npx tsc --noEmit` and `npm run build`.
+- GitHub Actions runs the backend tests (against a PostgreSQL service) and the frontend type check and build on every push and pull request; see `.github/workflows/ci.yml`.
 
 ## Key behaviour
 
@@ -100,5 +160,10 @@ backend/migrations/  Alembic (0001 initial, 0002 account lifecycle, 0003 integri
 backend/tests/       pytest suite (fixtures/private/ is git-ignored)
 frontend/app/        Next.js routes ((user)/ and admin/ shells, auth pages)
 frontend/src/        components, features (one folder per screen), lib (api, types, format), state
-docs/                implementation report, audit report
+docs/                implementation report, audit report, README screenshots
+.github/             CI workflow (backend tests, frontend type check and build), pull request template
 ```
+
+## License
+
+Released under the [MIT License](LICENSE).
