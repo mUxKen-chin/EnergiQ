@@ -1,7 +1,7 @@
 "use client"
 
 import { FormEvent, useState } from "react"
-import { Building2, Plus, RefreshCw, Trash2 } from "lucide-react"
+import { Building2, Pencil, Plus, RefreshCw, Trash2 } from "lucide-react"
 import { Link } from "@/lib/router"
 import { BuildingFields } from "@/components/ui/Fields"
 import { ConfirmDialog, Modal } from "@/components/ui/Modal"
@@ -138,10 +138,10 @@ export function Buildings() {
             </div>
             <RetrievalLine building={b} />
             <footer>
-              <Link className="button secondary" to={`/buildings/${b.id}`}>Details</Link>
               <RetrieveButton building={b} onMessage={setMessage} onError={setError} label="Retrieve" />
-              <UploadButton building={b} onMessage={setMessage} onError={setError} />
-              <button className="button ghost" onClick={() => { setFormError(""); setEditing(b) }}>Edit</button>
+              <Link className="button secondary" to={`/buildings/${b.id}`}>Details</Link>
+              <UploadButton building={b} onMessage={setMessage} onError={setError} iconOnly />
+              <button className="button secondary icon-only" title="Edit building" aria-label={`Edit ${b.name}`} onClick={() => { setFormError(""); setEditing(b) }}><Pencil /></button>
             </footer>
           </article>
         ))}

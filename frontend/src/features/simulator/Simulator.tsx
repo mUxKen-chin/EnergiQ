@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { CSSProperties, useMemo, useState } from "react"
 import { AlertTriangle, TrendingDown, TrendingUp } from "lucide-react"
 import { BuildingSelect } from "@/components/ui/BuildingSelect"
 import { ConfirmDialog } from "@/components/ui/Modal"
@@ -51,7 +51,7 @@ export function Simulator() {
 
   return (
     <>
-      <PageHead title="What-If Simulator" desc="Explore how using less electricity, or a tariff change, could affect a bill." actions={<BuildingSelect />} />
+      <PageHead title="What-If Simulator" desc="Explore how using less electricity, or a tariff change, could affect a bill." actions={<BuildingSelect className="mobile-only" />} />
       <div className="notice amber">
         <AlertTriangle /> Scenario results are simple calculations from your stored bills — not measurements, guarantees or AI predictions.
       </div>
@@ -121,7 +121,8 @@ export function Range({ label, value, set, min, max, suffix }: { label: string; 
         <label htmlFor={id}>{label}</label>
         <output htmlFor={id}>{value}{suffix}</output>
       </div>
-      <input id={id} type="range" min={min} max={max} value={value} onChange={(e) => set(Number(e.target.value))} />
+      <input id={id} type="range" min={min} max={max} value={value} onChange={(e) => set(Number(e.target.value))}
+        style={{ "--fill": `${((value - min) / (max - min)) * 100}%` } as CSSProperties} />
       <small>Allowed range: {min}{suffix} to {max}{suffix}</small>
     </div>
   )

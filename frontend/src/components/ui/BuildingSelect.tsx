@@ -6,10 +6,10 @@ import {
 } from "lucide-react"
 import { useEnergiq } from "@/state/energiq-context"
 
-export function BuildingSelect({ compact = false }: { compact?: boolean }) {
+export function BuildingSelect({ compact = false, className = "" }: { compact?: boolean; className?: string }) {
   const { buildings, selectedBuildingId, selectBuilding } = useEnergiq()
   return (
-    <label className={`select-wrap ${compact ? "compact" : ""}`}>
+    <label className={`select-wrap ${compact ? "compact" : ""} ${className}`}>
       <Building2 />
       <select
         aria-label="Select building"

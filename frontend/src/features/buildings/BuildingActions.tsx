@@ -22,12 +22,13 @@ export function RetrieveButton({ building, onMessage, onError, label = "Retrieve
   )
 }
 
-export function UploadButton({ building, onMessage, label = "Upload PDF" }: { building: Building; label?: string } & Feedback) {
+export function UploadButton({ building, onMessage, label = "Upload PDF", iconOnly = false }: { building: Building; label?: string; iconOnly?: boolean } & Feedback) {
   const [open, setOpen] = useState(false)
   return (
     <>
-      <button type="button" className="button ghost" onClick={() => setOpen(true)} title="Upload the bill PDF from the PITC website">
-        <Upload /> {label}
+      <button type="button" className={iconOnly ? "button secondary icon-only" : "button ghost"} onClick={() => setOpen(true)}
+        title="Upload the bill PDF from the PITC website" aria-label={iconOnly ? `Upload a bill PDF for ${building.name}` : undefined}>
+        <Upload /> {!iconOnly && label}
       </button>
       {open && <ManualUploadDialog building={building} close={() => setOpen(false)} onMessage={onMessage} />}
     </>
@@ -69,7 +70,7 @@ export function RetrievalLine({ building, card = false }: { building: Building; 
       <StatusBadge status={r.status} />
       <span>
         {r.message}
-        {r.updated_at && <small> · {timeAgo(r.updated_at)}</small>}
+        {r.updated_at && <small className="block">{timeAgo(r.updated_at)}</small>}
         {r.status === "FAILED" && <small className="block">You can try again (you will type the picture code from the portal), or upload the bill PDF instead.</small>}
       </span>
       {finished && <button type="button" className="alert-close" onClick={dismiss} aria-label="Dismiss this message">×</button>}

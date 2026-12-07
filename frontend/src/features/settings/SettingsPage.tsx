@@ -76,14 +76,14 @@ export function SettingsPage() {
       <PageHead title="Settings" desc="Manage your account security." />
       <div className="settings-stack">
         <Card title="Account & security">
-          <div className="setting-row"><span><User /><span><b>Profile details</b><small>{user?.full_name} · {user?.email}</small></span></span><Link to="/profile">Edit</Link></div>
+          <div className="setting-row"><span><User /><span><b>Profile details</b><small>{user?.full_name} · {user?.email}</small></span></span><Link className="button secondary" to="/profile">Edit</Link></div>
           <div className="setting-row"><span><LockKeyhole /><span><b>Change password</b><small>You will be signed out on every device afterwards</small></span></span><button className="button secondary" onClick={() => { setError(""); setPasswordModal(true) }}>Change</button></div>
           <div className="setting-row"><span><LogOut /><span><b>Log out</b><small>End this session; your buildings and bills stay saved</small></span></span><button className="button secondary" onClick={() => setConfirmLogout(true)}>Log out</button></div>
         </Card>
         <Card title="Display">
           <div className="setting-row"><span><WalletCards /><span><b>Currency</b><small>All amounts are shown in Pakistani Rupees (PKR), as printed on LESCO and FESCO bills</small></span></span><span className="badge neutral">PKR</span></div>
         </Card>
-        <Card title="Deactivate account">
+        <Card title="Deactivate account" className="danger-zone">
           <div className="setting-row"><span><AlertTriangle /><span><b>Leave EnergiQ</b><small>Your account becomes inaccessible. Buildings and bill history are kept and you can restore them later by verifying your email.</small></span></span><button className="button destructive" onClick={() => { setError(""); setDeactivateModal(true) }}>Deactivate account</button></div>
         </Card>
       </div>

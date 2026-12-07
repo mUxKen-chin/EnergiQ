@@ -99,3 +99,57 @@ kbd{border:1px solid var(--border);border-bottom-width:2px;border-radius:4px;pad
 .captcha-alt .text-link{display:inline;padding:0;margin-left:4px}
 .captcha-wait{flex-wrap:wrap;text-align:center}.captcha-wait small{width:100%;color:var(--muted)}
 .retrieval-line>span{flex:1}.retrieval-line .alert-close{color:var(--muted);align-self:flex-start}
+
+/* ---- Design polish (Dec 2026): alignment, legibility, controls, focus ---- */
+/* Cards side by side in a grid: no stacking margin, so their tops and bottoms line up. */
+.dashboard-grid>.card,.two-col>.card,.profile-grid>.card,.help-grid>.card,.sim-grid>.card,.settings-stack>.card{margin-top:0}
+
+/* Legibility: nothing below 11px; helper text 12px; table text 13px. */
+.table-wrap th{font-size:11px}.table-wrap td{font-size:13px}.table-wrap td small{font-size:12px}
+.table-wrap th.num,.table-wrap td.num{text-align:right;padding-right:28px}
+.badge{font-size:11px}
+.card>header p,.kpi-note,.trend,.mini-stat span,.result-grid span,.setting-row small,.notification small,.range small,.muted{font-size:12px}
+.kpi-label{font-size:13px}.notice{font-size:13px}.retrieval-line{font-size:13px}.card details p{font-size:13px}
+.recommend-list small,.log-list time,.notification time,.profile-mini small,.topbar>div:first-of-type small{font-size:11px}
+.sidebar nav em{font-size:10px}
+.result-hero small{font-size:13px}
+
+/* Sliders: light track, brand-coloured fill (set from --fill), round thumb. */
+.range input[type=range]{-webkit-appearance:none;appearance:none;height:6px;border-radius:99px;outline:none;cursor:pointer;
+  background:linear-gradient(to right,var(--cyan) 0,var(--cyan) var(--fill,50%),#DCE7F0 var(--fill,50%),#DCE7F0 100%)}
+.range input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:white;border:2px solid var(--cyan);box-shadow:0 1px 4px rgba(18,54,106,.25);transition:transform .15s}
+.range input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:white;border:2px solid var(--cyan);box-shadow:0 1px 4px rgba(18,54,106,.25)}
+.range input[type=range]:hover::-webkit-slider-thumb{transform:scale(1.1)}
+.range input[type=range]:focus-visible{box-shadow:0 0 0 4px rgba(17,157,204,.2)}
+
+/* Tabs follow the primary navy, like buttons and links. */
+.tabs button.active{color:var(--brand);border-color:var(--brand)}
+.tabs button:hover{color:var(--text)}
+
+/* Keyboard focus ring for every interactive element (mouse clicks do not show it). */
+:where(a,button,select,summary,[tabindex]):focus-visible{outline:2px solid var(--cyan);outline-offset:2px;border-radius:8px}
+.sidebar :where(a,button):focus-visible{outline-color:#7FD8F0}
+
+/* Building card: one row of actions, Retrieve leads, Upload and Edit as icon buttons. */
+.building-card footer{flex-wrap:nowrap}
+.building-card footer .button:first-child{flex:1}
+.button.icon-only{width:38px;padding:0;flex:none}
+.building-card .retrieval-line{background:#F7FAFD;border:1px solid var(--border);border-radius:9px;padding:9px 10px}
+.building-card .retrieval-line.failed{background:#fdf3f3;border-color:#f6d7d7}
+.retrieval-line .badge{margin-top:1px}
+
+/* Settings: danger zone for deactivation. */
+.danger-zone{border-color:#F1CACA!important}
+.danger-zone>header{background:#FDF6F6;border-bottom-color:#F6DADA;border-radius:var(--radius) var(--radius) 0 0}
+.danger-zone>header h2{color:#A93030}
+.danger-zone .setting-row>span:first-child>svg{color:var(--error)}
+.button.destructive:hover{background:#B93B3B}
+
+/* The page-level building picker is only for phones, where the top-bar picker is hidden. */
+.mobile-only{display:none!important}
+@media(max-width:600px){.mobile-only{display:flex!important}}
+/* Building card status: badge and close button on top, the message underneath at full width. */
+.building-card .retrieval-line{display:grid;grid-template-columns:1fr auto;grid-template-areas:"badge close" "text text";gap:6px 8px}
+.building-card .retrieval-line>.badge{grid-area:badge}
+.building-card .retrieval-line>span{grid-area:text}
+.building-card .retrieval-line>.alert-close{grid-area:close}
