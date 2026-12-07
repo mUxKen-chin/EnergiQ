@@ -35,8 +35,8 @@ export function BillTable({ rows, showBuilding = false, onError }: { rows: BillR
           <tr>
             <th>Billing month</th>
             {showBuilding && <th>Building</th>}
-            <th>Payable amount</th>
-            <th>Units</th>
+            <th className="num">Payable amount</th>
+            <th className="num">Units</th>
             <th>Due date</th>
             <th>Source</th>
             <th><span className="sr-only">Actions</span></th>
@@ -47,8 +47,8 @@ export function BillTable({ rows, showBuilding = false, onError }: { rows: BillR
             <tr key={b.id}>
               <td><b>{b.month}</b></td>
               {showBuilding && <td>{b.buildingName}</td>}
-              <td>{moneyOr(b.amount)}</td>
-              <td>{unitsOr(b.units)}</td>
+              <td className="num">{moneyOr(b.amount)}</td>
+              <td className="num">{unitsOr(b.units)}</td>
               <td>{b.record_type === "BILL" ? formatDate(b.due_date) : "—"}</td>
               <td>
                 <span className={`badge ${b.record_type === "BILL" ? "success" : "info"}`}>{b.record_type === "BILL" ? "Full bill" : "Bill history"}</span>

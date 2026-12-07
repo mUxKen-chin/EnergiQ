@@ -54,8 +54,13 @@ def store_extracted_bill(db: Session, building: Building, data: ExtractedBill, m
         history_added += 1
 
     month_label = data.billing_month.strftime('%b %Y')
-    message = (f'{month_label} bill {"saved" if created else "updated"}; '
-               f'{history_added} earlier month(s) added from the bill history.')
+    if history_added == 0:
+        history_note = 'no new earlier months in its bill history.'
+    elif history_added == 1:
+        history_note = '1 earlier month added from its bill history.'
+    else:
+        history_note = f'{history_added} earlier months added from its bill history.'
+    message = f'{month_label} bill {"saved" if created else "updated"}; {history_note}'
     db.add(BillRetrievalAttempt(building_id=building.id, retrieval_method=method, status='SUCCESS', message=message))
     db.flush()
     return {'bill_id': bill.id, 'billing_month': data.billing_month, 'created': created,

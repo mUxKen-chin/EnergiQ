@@ -33,7 +33,7 @@ export function Analytics() {
 
   return (
     <>
-      <PageHead title="Energy Analytics" desc="Trends calculated only from the bills stored for each building." actions={<BuildingSelect />} />
+      <PageHead title="Energy Analytics" desc="Trends calculated only from the bills stored for each building." actions={<BuildingSelect className="mobile-only" />} />
       {!activeBuilding ? (
         <Card title="No buildings yet"><Empty title="Nothing to analyse yet">Add a building and retrieve its bill to see analytics.</Empty></Card>
       ) : (
