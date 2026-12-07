@@ -268,6 +268,31 @@ def test_welcome_and_deactivation_emails(client, outbox):
     assert '/restore-account' in outbox[-1]['text']
 
 
+def test_password_changed_and_restored_emails(client, outbox):
+    register(client, email='sec@example.com', name='Bilal Ahmed')
+    r = client.post('/api/auth/change-password', json={'current_password': PASSWORD, 'new_password': NEW, 'confirm_password': NEW})
+    assert r.status_code == 200
+    changed = outbox[-1]
+    assert changed['to'] == 'sec@example.com' and changed['subject'] == 'Your EnergiQ password was changed'
+    assert 'changed from your account settings' in changed['text'] and '/forgot-password' in changed['text']
+
+    with make_client() as anon:
+        token = reset_flow(anon, 'sec@example.com', outbox)
+        done = anon.post('/api/auth/password-reset/complete', json={'reset_token': token, 'new_password': 'Reset!Pass9', 'confirm_password': 'Reset!Pass9'})
+        assert done.status_code == 200
+    assert outbox[-1]['subject'] == 'Your EnergiQ password was changed' and 'reset using a code' in outbox[-1]['text']
+
+    with make_client() as c:
+        assert login(c, 'sec@example.com', 'Reset!Pass9').status_code == 200
+        c.post('/api/auth/deactivate', json={'password': 'Reset!Pass9'})
+        assert c.post('/api/auth/restore/request', json={'email': 'sec@example.com'}).status_code == 200
+        v = c.post('/api/auth/restore/verify', json={'email': 'sec@example.com', 'otp': outbox.last_code('sec@example.com')})
+        r = c.post('/api/auth/restore/complete', json={'restore_token': v.json()['restore_token'], 'new_password': NEW, 'confirm_password': NEW})
+        assert r.status_code == 200
+    restored = outbox[-1]
+    assert restored['subject'] == 'Welcome back to EnergiQ' and 'Hello Bilal' in restored['text']
+
+
 def test_failed_welcome_email_does_not_block_registration(client, outbox, monkeypatch):
     from app.services import notifications
 

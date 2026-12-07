@@ -29,7 +29,7 @@ export function Dashboard() {
         <PageHead title={`Welcome, ${firstName}`} desc="Add your first building to start tracking its electricity bills." actions={<Link className="button primary" to="/buildings"><Plus /> Add building</Link>} />
         <Card title="No buildings yet">
           <Empty icon={<Building2 />} title="Set up your first building" action={<Link className="button primary" to="/buildings">Add building</Link>}>
-            Register a LESCO or FESCO Customer ID. EnergiQ retrieves the latest bill and its 12-month history automatically.
+            Register a LESCO or FESCO Customer ID. You then type the picture code from the PITC portal, and EnergiQ saves the latest bill and its 12-month history.
           </Empty>
         </Card>
       </>
