@@ -179,7 +179,11 @@ def extract_bill(pdf_bytes: bytes, provider: str, expected_customer_id: str) -> 
     within = re.search(r'PAYABLE\s+WITHIN\s+DUE\s+DATE\s*\n\s*' + NUM + r'\s*$', text, re.I | re.M)
     grand = re.search(r'Grand\s*Total[^\d\n]*' + NUM, text, re.I)
     current = re.search(r'Current\s*Bill[^\d\n]*' + NUM, text, re.I)
-    units = re.search(r'^\s*UNITS\s*\n\s*' + NUM + r'\s*$', text, re.I | re.M)
+    # "UNITS" then the number, either on the next line or on the same line (depends on where the PDF
+    # places the number). Only the bill body counts: the BILL HISTORY table also has a UNITS column.
+    history_at = upper.find('BILL HISTORY')
+    body = text[:history_at] if history_at != -1 else text
+    units = re.search(r'\bUNITS[ \t]*(?:\n[ \t]*)?' + NUM + r'(?=[ \t]|$)', body, re.I | re.M)
 
     billing_month = _agree('billing month', efan_month, label_month)
     if billing_month is None:
