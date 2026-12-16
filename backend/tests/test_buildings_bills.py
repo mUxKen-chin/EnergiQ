@@ -301,3 +301,19 @@ def test_history_rows_tolerate_status_codes_and_missing_payment():
     assert by_month[date(2025, 11, 1)]['payable_amount'] == Decimal('7378')
     assert by_month[date(2025, 12, 1)]['units_consumed'] == 61
     assert by_month[date(2026, 9, 1)]['units_consumed'] == 476
+
+
+@pytest.mark.parametrize('units_text', [
+    'PRESENT READING\nUNITS\n109\nL.P',       # number on the next line (most bills)
+    'PRESENT READING UNITS 109 DATE\n',      # number on the same line (seen on some LESCO bills)
+])
+def test_units_found_on_next_or_same_line(monkeypatch, units_text):
+    from app.services import bills
+    text = ('LAHORE ELECTRIC SUPPLY COMPANY\n'
+            'https://efan.gov.pk/ NOV 26 - 1234567 - 14112742083801U - 000002353 - 11 DEC 26 - 000002447 - 14\n'
+            'CONSUMER ID 1234567\n' + units_text + '\n'
+            'BILL HISTORY LESCO\nMONTH STATUS UNITS BILL (RS.) PAYMENT (RS.) MONTH STATUS UNITS BILL (RS.) PAYMENT (RS.)\n'
+            'NOV25 36 1073 1073 MAY26 29 865 865\n')
+    monkeypatch.setattr(bills, 'pdf_text', lambda _: text)
+    bill = bills.extract_bill(b'%PDF-', 'LESCO', '1234567')
+    assert (bill.billing_month, bill.units_consumed, bill.payable_amount) == (date(2026, 11, 1), 109, Decimal('2353'))
